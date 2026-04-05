@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}
+歌曲评分页面
+{% endblock %}
+
+{% block content %}
+<style>
+    .active {
+        color: orange;
+    }
+
+    .start {
+        cursor: pointer;
+        font-size: 25px;
+    }
+
+    .rating-list {
+        list-style: none;
+        padding: 0;
+    }
+</style>
+
+<script>
+    function addStart(startNum) {
+        const startList = document.getElementsByClassName('start');
+        for (let i = 0; i < startList.length; i++) {
+            startList[i].classList.remove('active');
+        }
+        for (let i = 0; i < startNum; i++) {
+            if (i < startList.length) {
+                startList[i].classList.add('active');
+            }
+        }
+        document.getElementById('rateValue').value = startNum;
+    }
+
+    // 页面加载时回显已有评分
+    window.addEventListener('DOMContentLoaded', function() {
+        const existing = parseInt('{{ existingRate|default:"0" }}');
+        if (existing > 0) {
+            addStart(existing);
+        }
+    });
+</script>
+
+<div class="row">
+    <div class="card mb-3">
+        <div class="row g-0">
+            <div class="col-md-3">
+                <img src="{{ songInfo.img }}" alt="歌曲封面" class="img-fluid rounded-start h-100">
+            </div>
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h1 class="card-title">{{ songInfo.title }}</h1>
+                    <p class="card-text text-danger">歌手：{{ songInfo.singer }}</p>
+                    <p class="card-text text-warning">专辑：{{ songInfo.albumTitle }}</p>
+                    <p class="card-text text-primary">类型：{{ songInfo.type }}</p>
+                    <p class="card-text">歌曲时长：{{ songInfo.duration }}</p>
+
+                    <form action="{% url 'addRate' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="songId" value="{{ songInfo.songId }}">
+                        <input type="hidden" name="rateValue" id="rateValue">
+
+                        <ul class="rating-list">
+                            <li>
+                                <i onclick="addStart(1)" class="start bi-heart" aria-hidden="true"></i>
+                                <i onclick="addStart(2)" class="start bi-heart" aria-hidden="true"></i>
+                                <i onclick="addStart(3)" class="start bi-heart" aria-hidden="true"></i>
+                                <i onclick="addStart(4)" class="start bi-heart" aria-hidden="true"></i>
+                                <i onclick="addStart(5)" class="start bi-heart" aria-hidden="true"></i>
+                            </li>
+                        </ul>
+
+                        <button type="submit" class="btn btn-primary mt-2 me-2">
+                            {% if existingRate %}修改评分{% else %}提交评分{% endif %}
+                        </button>
+                        {% if existingRate %}
+                        <small class="text-muted ms-2">当前评分：{{ existingRate }}/5</small>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

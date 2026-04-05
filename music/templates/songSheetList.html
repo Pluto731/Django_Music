@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    歌单详细页
+{% endblock %}
+
+{% block content %}
+
+    <div class="row mb-30">
+        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+            <div class="card">
+                <div class="card-header" pb-0>
+                    <h4 class="card-title">歌单类型选项</h4>
+                </div>
+                <div class="card-content">
+                    <div class="card-body">
+                        <div class="align-items-center">
+                            {% for type in typeList %}
+                                {% if defaultType == type.SongTypeId %}
+                                    <a class="btn btn-danger mt-2 mr-2" style="color: #fff">{{ type.title }}</a>
+                                {% else %}
+                                    <a href="/music/songSheetList?defaultType={{ type.SongTypeId }}" class="btn btn-dark mt-2 mr-2">{{ type.title }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row my-6">
+        <div class="recommend_container" style="padding-left: 50px;width: 100%;">
+          <h2 class="title">歌单列表</h2>
+        </div>
+        <div class="row mt-3" style="padding-left: 50px;">
+          {% for item in songSheetList %}
+          <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+            <div class="card" style="height: 100%;">
+              <div class="card-body">
+                <img src="{{ item.img }}" style="width: 100%; margin-bottom: 10px" alt="">
+                <div class="card-title">
+                  <h5><a href="/music/songSheetDetail/{{ item.sheetId }}" class="link-info">{{ item.title }}</a></h5>
+                </div>
+                <div class="card-title">
+                  <div class="text-success">歌曲数量：{{ item.musicNum }}</div>
+                  <a href="#" class="link-warning">类型：{{ item.song_Type }}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+    </div>
+    
+    
+{% endblock %}

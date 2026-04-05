@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    歌单详细页
+{% endblock %}
+
+{% block content %}
+    <style>
+        .top {
+            display: flex;
+            width: 100%;
+        }
+        .left {
+            flex-basis: 300px;
+        }
+        .right { 
+            flex: 1;
+        }
+        .desc {
+            margin-left: 50px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .title {
+            font: size 30px;
+            font-weight: 400;
+            color: black;
+        }
+
+        .descs {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            /* -webkit-line-clamp: 5;只有这行代码会提示 兼容性问题 */
+            -webkit-line-clamp: 5; /* 保留原有前缀属性 */
+            line-clamp: 5; /* 添加标准属性 */
+            color: #606266;
+            line-height: 20px;
+            margin-top: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tagList {
+            margin-top: 25px;
+            margin-bottom: auto;
+        }
+        .containers { 
+            width: 100%;
+        }
+    </style>
+
+    <div class="row my-6" style="padding: 0 210px">
+    <div class="top my-6">
+        <div class="left">
+            <img src="{{songSheet.img}}" alt="" style="width: 100%;">
+        </div>
+        <div class="right">
+            <div class="desc">
+                <div class="title">{{ songSheet.title}}</div>
+                <div class="descs">{{ songSheet.song_Type.desc}}</div>
+                <div class="tagList">
+                    {% for i in tagList %}
+                    <span style="color: #e61723;margin-right: 10px">#{{ i }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mb-30" style="width: 100%">
+        <div class="containers">
+            <div class="title" style="padding: 0 15px">
+                <h2 class="title mb-30">全部歌曲</h2>
+            </div>
+            <table class="table table-style mb-0">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>歌名</th>
+                        <th>歌手</th>
+                        <th>专辑</th>
+                        <th>歌曲时长</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in songList %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <a href="{{ i.lyric }}" style="text-decoration: underline;color: #22223E">{{ i.title }}</a>
+                        </td>
+                        <td style="color: orange"></td>
+                        <td>{{ i.albumTitle }}</td>
+                        <td>{{ i.duration }}</td>
+                        <td style="width: 150px">
+                            <a href="/music/music/{{ i.songId }}/" style="margin-right: 5px;">
+                                <i data-feather="play-circle" class="nav-icon icon-xs m3-2"
+                                   style="color: #d81e06;display: inline-block;height: 20px;width: 20px"></i>
+                            </a>
+                            {% if i.status %}
+                            <a href="/user/cancelCollect/{{ i.songId }}/" title="取消收藏" style="margin-right: 5px;">
+                                <i data-feather="star" class="nav-icon icon-xs m3-2"
+                                   style="color: darkred;display: inline-block;height: 20px;width: 20px"></i>
+                            </a>
+                            {% else %}
+                            <a href="/user/addCollect/{{ i.songId }}/" title="收藏" style="margin-right: 5px;">
+                                <i data-feather="star" class="nav-icon icon-xs m3-2"
+                                   style="color: gray;display: inline-block;height: 20px;width: 20px"></i>
+                            </a>
+                            {% endif %}
+                            <a href="/user/addRate/?songId={{ i.songId }}" title="评分">
+                                <i data-feather="heart" class="nav-icon icon-xs m3-2"
+                                   style="color: #e91e63;display: inline-block;height: 20px;width: 20px"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+{% endblock %}
