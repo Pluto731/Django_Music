@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}播放记录{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">播放记录</h4>
+                <span class="badge bg-primary">共 {{ historyList|length }} 条</span>
+            </div>
+            <div class="card-body p-0">
+                {% if historyList %}
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:50px">#</th>
+                            <th>封面</th>
+                            <th>歌名</th>
+                            <th>歌手</th>
+                            <th>专辑</th>
+                            <th>风格</th>
+                            <th>播放时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in historyList %}
+                        <tr>
+                            <td class="text-muted">{{ forloop.counter }}</td>
+                            <td>
+                                <img src="{{ item.song.img }}" alt=""
+                                     style="width:45px;height:45px;object-fit:cover;border-radius:6px;">
+                            </td>
+                            <td>
+                                <a href="/music/music/{{ item.song.songId }}/" class="link-info fw-medium">
+                                    {{ item.song.title }}
+                                </a>
+                            </td>
+                            <td style="color:orange">{{ item.song.singer }}</td>
+                            <td class="text-muted">{{ item.song.albumTitle }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark">{{ item.song.type }}</span>
+                            </td>
+                            <td class="text-muted small">{{ item.createTime|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="/music/music/{{ item.song.songId }}/"
+                                   class="btn btn-sm btn-outline-danger me-1" title="再次播放">
+                                    <i data-feather="play" style="width:14px;height:14px"></i>
+                                </a>
+                                <a href="/user/addRate/?songId={{ item.song.songId }}"
+                                   class="btn btn-sm btn-outline-success" title="去评分">
+                                    <i data-feather="heart" style="width:14px;height:14px"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i data-feather="music" style="width:48px;height:48px;opacity:0.3"></i>
+                    <p class="mt-3">暂无播放记录，去<a href="/music/home/">首页</a>发现音乐吧</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

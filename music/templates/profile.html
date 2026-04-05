@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}个人资料{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 左侧：修改资料 -->
+    <div class="col-lg-4 col-md-5 col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">个人资料</h4>
+            </div>
+            <div class="card-body">
+                <!-- 头像预览 -->
+                <div class="text-center mb-4">
+                    <img src="/media/{{ userInfo.avatar }}" alt="头像"
+                         class="rounded-circle" style="width:100px;height:100px;object-fit:cover;"
+                         id="avatarPreview">
+                </div>
+                <form method="POST" action="/user/profile/" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" value="{{ userInfo.username }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="sex">
+                            <option value="男" {% if userInfo.sex == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if userInfo.sex == '女' %}selected{% endif %}>女</option>
+                            <option value="保密" {% if userInfo.sex == '保密' or not userInfo.sex %}selected{% endif %}>保密</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">年龄</label>
+                        <input type="number" class="form-control" name="age"
+                               value="{{ userInfo.age }}" placeholder="请输入年龄" min="1" max="150">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">所在地</label>
+                        <input type="text" class="form-control" name="address"
+                               value="{{ userInfo.address }}" placeholder="请输入所在地">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">个人简介</label>
+                        <textarea class="form-control" name="textarea" rows="3"
+                                  placeholder="介绍一下自己...">{{ userInfo.textarea }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">更换头像</label>
+                        <input type="file" class="form-control" name="avatar"
+                               accept="image/*" id="avatarInput">
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：我的收藏 + 我的评分 -->
+    <div class="col-lg-8 col-md-7 col-12">
+        <!-- 我的收藏 -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">我的收藏</h4>
+                <span class="badge bg-primary">{{ collectList|length }} 首</span>
+            </div>
+            <div class="card-body p-0">
+                {% if collectList %}
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>歌名</th>
+                            <th>歌手</th>
+                            <th>收藏时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in collectList %}
+                        <tr>
+                            <td>
+                                <a href="/music/music/{{ item.song.songId }}/" class="link-info">
+                                    {{ item.song.title }}
+                                </a>
+                            </td>
+                            <td style="color:orange">{{ item.song.singer }}</td>
+                            <td class="text-muted small">{{ item.createTime|date:"Y-m-d" }}</td>
+                            <td>
+                                <a href="/user/cancelCollect/{{ item.song.songId }}/"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('确认取消收藏？')">取消收藏</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">暂无收藏</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 我的评分 -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">我的评分</h4>
+                <span class="badge bg-success">{{ rateList|length }} 条</span>
+            </div>
+            <div class="card-body p-0">
+                {% if rateList %}
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>歌名</th>
+                            <th>歌手</th>
+                            <th>评分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in rateList %}
+                        <tr>
+                            <td>
+                                <a href="/music/music/{{ item.song.songId }}/" class="link-info">
+                                    {{ item.song.title }}
+                                </a>
+                            </td>
+                            <td style="color:orange">{{ item.song.singer }}</td>
+                            <td>
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= item.rate|add:"0" %}
+                                        <i class="bi bi-heart-fill" style="color:#e91e63"></i>
+                                    {% else %}
+                                        <i class="bi bi-heart" style="color:#ccc"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted ms-1">{{ item.rate }}/5</small>
+                            </td>
+                            <td>
+                                <a href="/user/addRate/?songId={{ item.song.songId }}"
+                                   class="btn btn-sm btn-outline-primary">修改评分</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">暂无评分记录</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 头像本地预览
+    document.getElementById('avatarInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                document.getElementById('avatarPreview').src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
